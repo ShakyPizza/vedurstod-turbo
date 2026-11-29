@@ -11,6 +11,7 @@ import '../styles/main.css';
 import '../styles/version-switch.css';
 import '../styles/landid.css';
 import { mountSundial } from '../sundial.ts';
+import { DEFAULT_STATION } from '../station-config.ts';
 import { MAX_TABS, loadTabs, saveTabs, type TabsState } from '../tabs-config.ts';
 import {
   BY_ID,
@@ -190,17 +191,22 @@ window.setInterval(tick, 1000);
 
 // ---------- tab strip: the dashboard's station tabs ----------
 
+// Each tab opens that station on the dashboard. Someone with no saved
+// stations gets one tab for the dashboard's default station, so there is
+// always a way back.
 function renderStationTabs() {
   const host = $('.lp-station-tabs');
   host.replaceChildren();
-  const tabs = savedTabs();
-  tabs?.stations.forEach((s, i) => {
+  const tabs = savedTabs() ?? { stations: [{ ...DEFAULT_STATION }], activeIndex: 0, panelLayout: {}, panelOrder: [] };
+  const saved = savedTabs() !== null;
+  tabs.stations.forEach((s, i) => {
     const a = document.createElement('a');
     a.className = 'tabstrip__tab';
     a.href = '/';
     a.title = `${s.name} (STÖÐ ${s.id})`;
     a.innerHTML = `<span class="tabstrip__tab-index">${i + 1}</span><span class="tabstrip__tab-label">${esc(s.name)}</span>`;
     a.addEventListener('click', () => {
+      if (!saved) return;
       tabs.activeIndex = i;
       try {
         saveTabs(tabs);
