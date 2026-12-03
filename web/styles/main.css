@@ -3579,6 +3579,18 @@ body {
     right: 10px;
     font-size: 13px;
   }
+
+  /* The short screen puts °C level with the digits. °C reaches about
+     20px into the content box, so keep that much clear on both sides
+     (the digits stay centred). */
+  .readout__screen--hero .readout__value {
+    font-size: clamp(18px, calc((100cqi - 48px) / 3.75), 80px);
+  }
+
+  .readout__screen--hero .readout__value[data-len='5'],
+  .readout__screen--hero .readout__value[data-len='6'] {
+    font-size: clamp(16px, calc((100cqi - 48px) / 4.65), 66px);
+  }
 }
 
 /* ---- Narrow moon, tides and quakes panels ----
