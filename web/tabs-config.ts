@@ -6,6 +6,8 @@ const LEGACY_STATION_KEY = 'vedurstod:station';
 
 export const MAX_TABS = 6;
 export const PRESET_VERSION = 1;
+/** Opening the dashboard with this hash opens the new-tab dialog. */
+export const ADD_TAB_HASH = '#nyr-flipi';
 
 export interface TabsState {
   stations: Station[];

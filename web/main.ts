@@ -16,6 +16,7 @@ import { mapPanel } from './panels/map.ts';
 import { DEFAULT_STATION } from './station-config.ts';
 import { attachStationSuggest, loadStationIndex } from './station-search.ts';
 import {
+  ADD_TAB_HASH,
   MAX_TABS,
   buildPreset,
   loadTabs,
@@ -782,6 +783,12 @@ function wireStationDialog() {
     fill(DEFAULT_STATION);
     syncSelect(DEFAULT_STATION);
   });
+
+  // The "+" on the Landsspá links here with this hash.
+  if (location.hash === ADD_TAB_HASH) {
+    history.replaceState(null, '', location.pathname + location.search);
+    if (tabState.stations.length < MAX_TABS) openDialog('add');
+  }
 
   remove?.addEventListener('click', () => {
     if (tabState.stations.length <= 1) return;

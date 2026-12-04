@@ -11,7 +11,9 @@ import '../styles/main.css';
 import '../styles/version-switch.css';
 import '../styles/landid.css';
 import { mountSundial } from '../sundial.ts';
-import { MAX_TABS, loadTabs, saveTabs, type TabsState } from '../tabs-config.ts';
+import { ADD_TAB_HASH, MAX_TABS, loadTabs, saveTabs, type TabsState } from '../tabs-config.ts';
+import { DEFAULT_STATION } from '../station-config.ts';
+import { ICON_PLUS } from '../icons.ts';
 import {
   BY_ID,
   type Day,
@@ -102,6 +104,7 @@ root.innerHTML = `
   <nav class="tabstrip" aria-label="Síður og veðurstöðvar">
     <a class="tabstrip__tab tabstrip__page-link tabstrip__tab--active" href="/landid" aria-current="page" title="Staðaspá fyrir allt landið">Landsspá</a>
     <div class="tabstrip__tabs lp-station-tabs"></div>
+    <a class="tabstrip__add lp-add" href="/${ADD_TAB_HASH}" title="Bæta við flipa" aria-label="Bæta við flipa"></a>
     <div class="tabstrip__sep" aria-hidden="true"></div>
     <div class="tabstrip__tools">
       <button type="button" class="tabstrip__tool lp-tool lp-start" title="Síðan sem opnast fyrst"></button>
@@ -190,17 +193,21 @@ window.setInterval(tick, 1000);
 
 // ---------- tab strip: the dashboard's station tabs ----------
 
+// A new visitor has no saved tabs. Show the station the dashboard opens
+// with, so the dashboard is always one click away.
 function renderStationTabs() {
   const host = $('.lp-station-tabs');
   host.replaceChildren();
   const tabs = savedTabs();
-  tabs?.stations.forEach((s, i) => {
+  const stations = tabs?.stations ?? [DEFAULT_STATION];
+  stations.forEach((s, i) => {
     const a = document.createElement('a');
     a.className = 'tabstrip__tab';
     a.href = '/';
     a.title = `${s.name} (STÖÐ ${s.id})`;
     a.innerHTML = `<span class="tabstrip__tab-index">${i + 1}</span><span class="tabstrip__tab-label">${esc(s.name)}</span>`;
     a.addEventListener('click', () => {
+      if (!tabs) return;
       tabs.activeIndex = i;
       try {
         saveTabs(tabs);
@@ -210,6 +217,9 @@ function renderStationTabs() {
     });
     host.append(a);
   });
+  const add = $<HTMLAnchorElement>('.lp-add');
+  add.style.display = stations.length >= MAX_TABS ? 'none' : '';
+  add.innerHTML = ICON_PLUS;
 }
 renderStationTabs();
 
