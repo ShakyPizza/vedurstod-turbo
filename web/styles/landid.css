@@ -137,6 +137,7 @@
 }
 
 :root[data-theme='light'] .tabstrip__tab,
+:root[data-theme='light'] .tabstrip__add,
 :root[data-theme='light'] .tabstrip__tool {
   color: var(--label);
   background: var(--lp-key);
@@ -147,6 +148,7 @@
 }
 
 :root[data-theme='light'] .tabstrip__tab:hover,
+:root[data-theme='light'] .tabstrip__add:hover,
 :root[data-theme='light'] .tabstrip__tool:hover {
   color: #000;
   background: var(--lp-key-hover);
@@ -1162,6 +1164,28 @@
   }
   .lp-obs__row {
     grid-column: 2;
+  }
+}
+
+/* The text tools take the whole strip on a phone and hide the tabs.
+   Put them on their own row above the tabs, as plain keys. */
+@media (max-width: 700px) {
+  .lp > .tabstrip {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .lp > .tabstrip > .tabstrip__tools {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .lp > .tabstrip > .tabstrip__sep {
+    display: none;
+  }
+  .lp .tabstrip__tool.lp-tool {
+    bottom: 0;
+    border-bottom: 1px solid var(--lp-edge);
+    border-radius: 5px;
   }
 }
 
