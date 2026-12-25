@@ -6,7 +6,9 @@
 // - web/public/data/country.json: the whole-country view, coarser, with
 //   only the larger glaciers and lakes.
 //
-//   node scripts/build-map-layers.mjs
+//   node scripts/build-map-layers.mjs [--refresh]
+//
+// The Overpass response is cached in .cache/overpass/; --refresh refetches it.
 //
 // Same projection and path encoding as scripts/build-coastline.mjs: integer
 // relative moves in map units × q, drawn with transform="scale(1/q)".
@@ -19,8 +21,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { overpass } from './lib/overpass.mjs';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const query = (bbox) => `[out:json][timeout:300];
 (
   way["natural"="glacier"](${bbox});
@@ -178,13 +180,7 @@ for (const level of LEVELS) {
   TOL = level.tol;
   MIN_HOLE = level.hole * KM2;
   console.log(`${level.name}: fetching from Overpass…`);
-  const res = await fetch(OVERPASS, {
-    method: 'POST',
-    headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ data: query(level.bbox) }),
-  });
-  if (!res.ok) throw new Error(`Overpass ${res.status}`);
-  elements = (await res.json()).elements;
+  elements = await overpass(query(level.bbox), UA);
 
   const glaciers = polygons((t) => t.natural === 'glacier', level.glacier * KM2);
   const lakes = polygons((t) => t.natural === 'water' && /^(lake|reservoir)$/.test(t.water ?? ''), level.lake * KM2);
