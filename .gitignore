@@ -11,3 +11,4 @@ plan.md
 .claude/*
 .playwright-cli/*
 output/*
+.cache/

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Rebuild the Landsspá coastline from OpenStreetMap (natural=coastline).
 //
-//   node scripts/build-coastline.mjs
+//   node scripts/build-coastline.mjs [--refresh]
+//
+// The Overpass response is cached in .cache/overpass/; --refresh refetches it.
 //
 // Writes two detail levels in the projection of web/panels/iceland-shape.ts:
 // - web/landid/coast-lo.ts: the whole-country view, bundled with the page.
@@ -13,8 +15,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { overpass } from './lib/overpass.mjs';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const QUERY = '[out:json][timeout:300];way["natural"="coastline"](63.0,-25.0,66.8,-13.0);out skel geom qt;';
 const UA = 'vedurstod-turbo/0.8 (+weather dashboard; coastline build)';
 const OUT_LO = fileURLToPath(new URL('../web/landid/coast-lo.ts', import.meta.url));
@@ -35,13 +37,7 @@ const LEVELS = {
 };
 
 console.log('fetching coastline from Overpass…');
-const res = await fetch(OVERPASS, {
-  method: 'POST',
-  headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' },
-  body: new URLSearchParams({ data: QUERY }),
-});
-if (!res.ok) throw new Error(`Overpass ${res.status}`);
-const ways = (await res.json()).elements.filter((e) => e.type === 'way');
+const ways = (await overpass(QUERY, UA)).filter((e) => e.type === 'way');
 console.log(`${ways.length} ways`);
 
 // Join ways end to start into closed rings.
